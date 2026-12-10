@@ -1,6 +1,6 @@
 # Multiguard decisions log (R7 and related work)
 
-What we did for the Multiguard graduation project, where it is, and what we decided. Newest entries at the bottom. Written 10 Dec 2026. Nothing here is committed or pushed.
+What we did for the Multiguard graduation project, where it is, and what we decided. Newest entries at the bottom. Written 10 Dec 2026, last updated 10 Dec 2026. Nothing here is committed or pushed.
 
 ## Where things are
 
@@ -15,6 +15,7 @@ What we did for the Multiguard graduation project, where it is, and what we deci
 | Worktree of that branch | `~/r7/backend-r7` |
 | Pilot data and results (contains Frege-derived data, internal) | `~/r7/pilot/` |
 | GPU server | GCP VM `kronk`, NVIDIA L4 24 GB, Kronk on port 11435 (reach it with an SSH tunnel) |
+| On-prem server | Offered by the team lead, being set up (entry 15) |
 | Go JSON study files | server `~/go-json-tuner`, archive on the laptop `~/qlora-archive` |
 
 ---
@@ -161,6 +162,34 @@ Golden set of 300 checks (120 seeded, 100 real annotated, 80 clean). A finding c
 
 **Proposal:** No open model trained for convention review exists. Treat the next step as model selection: run stronger open models through the same pilot with `r7eval`, choose by recall, false blocks and speed, and train only the best one if it still needs it. Candidates: Gemma 4 26B-A4B and Qwen2.5-Coder-14B (already on the server), then Qwen3-Coder-30B-A3B and a Qwen 27B model (download needed).
 
+**Update 10 Dec 2026:** Started with Gemma 4 26B-A4B and Qwen2.5-Coder-14B. Rule for this step: no pushes, and no changes on the GCP server by Claude. Server changes are done by Asila from printed commands.
+
+## 15. Resources for model selection, and an on-prem server
+
+**Date:** 10 Dec 2026
+
+**What we checked on the GCP server:**
+- Disk: 30 GB free of 193 GB (85% used). On 22 Nov there were 97 GB free, so about 67 GB was used since, probably by the Gemma models added to Kronk. Not yet checked where it went
+- RAM: 24 GB available of 31 GB. Enough
+- GPU memory: not checked yet (`nvidia-smi`, `kronk model ps` still to run)
+
+**Memory estimates per model at a 32k context, one model at a time on the 24 GB L4:**
+
+| Model | Weights | KV cache at 32k | Total, about |
+|---|---|---|---|
+| Qwen2.5-Coder-7B | 4.7 GB | ~2 GB | 6.9 GB (measured) |
+| Qwen2.5-Coder-14B | ~9 GB | ~3 to 6 GB | 13 to 16 GB |
+| Gemma 4 26B-A4B | ~14 to 15 GB | ~2 to 5 GB | 17 to 20 GB |
+
+Each fits alone. They do not fit together, which is fine because runs are sequential and Kronk unloads idle models. If Gemma is too tight, use a smaller context (24k) or an 8-bit KV cache.
+
+**Decisions:**
+- Register the 14B in Kronk with a hard link (`ln`) instead of a copy, so it uses no extra disk
+- Before running, give both models a fixed `context-window: 32768` and `nseq-max: 1` in Kronk's config, as for the 7B
+- The team lead offered an on-prem server. Asila is setting up remote access first (SSH key, `onprem` entry in `~/.ssh/config`). Once connected, check its GPU, memory, disk and OS. If it has a GPU with 40 GB or more, the larger 27B to 35B models fit comfortably
+
+**Status:** Model selection is paused until the on-prem server is configured and checked. The GCP server can still run Gemma and the 14B if needed.
+
 ---
 
 ## Open decisions
@@ -173,7 +202,9 @@ Golden set of 300 checks (120 seeded, 100 real annotated, 80 clean). A finding c
 6. How to handle checks larger than the local model's context
 7. Whether to make `file` and `line` required in the backend output schema
 8. Whether to hold the NVIDIA driver packages on the server
-9. Go ahead for model selection (entry 14)
+9. ~~Go ahead for model selection (entry 14)~~ Started 10 Dec with Gemma 4 26B-A4B and Qwen2.5-Coder-14B, paused for the on-prem server
+10. Which server runs model selection: GCP L4 or the on-prem server (entry 15)
+11. Where the 67 GB of disk on the GCP server went, and whether to clean it up
 
 ## Housekeeping
 

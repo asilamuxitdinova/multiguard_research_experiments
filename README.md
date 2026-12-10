@@ -14,6 +14,8 @@ Last updated: 22 Nov 2026. The JSON study is closed. Start with [06-json-study-s
 | [04-findings.md](04-findings.md) | Conclusions so far, caveats, open questions, article angles |
 | [05-multiguard-r7.md](05-multiguard-r7.md) | How this work feeds Multiguard R7 |
 | [06-json-study-summary.md](06-json-study-summary.md) | Final summary of the JSON study: question, results, conclusions, future work |
+| [07-r7-evaluation-protocol.md](07-r7-evaluation-protocol.md) | Draft R7 evaluation protocol: golden set, matching, metrics, statistics, open decisions |
+| [DECISION.md](DECISION.md) | Multiguard decisions log: what we did, where it is, what we decided, open decisions |
 | [scripts/](scripts/) | Copies of the scripts we ran on the server |
 
 ## Where we are

@@ -44,7 +44,10 @@ Do not publish the public IP or the GCP project ID. Crop them from screenshots.
 | `sessions should be nested with care` | Already inside tmux | No action needed. Check with `tmux display-message -p '#S'` |
 | Kronk `kronk devices` showed only the CPU, `GPU offload supported: false` | Kronk downloads the CUDA 13 llama.cpp build (b12283). `libcudart.so.13` and `libcublas.so.13` were missing. Kronk falls back to CPU silently, with no error | Add NVIDIA's `ubuntu2604` apt repo (`cuda-keyring`), then `sudo apt install cuda-cudart-13-1 libcublas-13-1`. 13.1 because the driver supports up to 13.2. Install only these two, not `cuda` or `cuda-drivers` |
 
-Always run `kronk devices` before benchmarking with Kronk, and check that the L4 is listed.
+| `nvidia-smi`: `Failed to initialize NVML: Driver/library version mismatch` (found 6 Dec 2026) | Ubuntu's automatic updates upgraded the NVIDIA packages from 595.91 to 595.112 on 4 Dec while the old kernel module stayed loaded. Every GPU program started after that could not use the GPU. Kronk, restarted on 5 Dec, silently ran on the CPU and sized the 7B to a 4,096-token context | Reboot the VM (`sudo reboot`). Consider `sudo apt-mark hold` on the `*nvidia*-595-server` packages so driver updates only happen with a planned reboot |
+| Kronk rejected large checks: `input tokens [15736] exceed context window [4096]` | AutoTune chose a small context (on the CPU, see above) | Fixed context for the 7B in `~/.kronk/models/model_config.yaml`: `context-window: 32768`, `nseq-max: 1`. Backup in `model_config.yaml.bak-2026-12-06` |
+
+Always run `kronk devices` before benchmarking with Kronk, and check that the L4 is listed. After any `apt` upgrade that touches NVIDIA packages, check `nvidia-smi` and reboot if needed.
 
 ## GPU logger
 

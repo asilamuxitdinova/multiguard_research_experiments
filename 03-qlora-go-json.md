@@ -267,6 +267,18 @@ Export with `export7b.py` (adapter `lora_adapter_7b`, output `gguf_7b`). The mer
 
 Returns shrink with size: +30 points from 1.5B to 7B, +7 from 7B to 14B. The 14B is 1.4x slower than the 7B.
 
+7B base vs 14B base on eval: 22 fail to pass, 11 pass to fail (sign test p ≈ 0.08). Likely a real but modest gain.
+
+14B base on the 374 train problems, with `-sft ../data/train_14b.jsonl`:
+
+| Model on train set | Tests pass | Examples saved | Time |
+|---|---|---|---|
+| Teacher Gemma 26B | 238/374 (63.6%) | 238 | 18m45s |
+| 7B base | 238/374 (63.6%) | 238 | 27m18s |
+| 14B base | 264/374 (70.6%) | 264 | 44m16s |
+
+`train_14b.jsonl` is kept for a future 14B round. The 14B was not trained in this study.
+
 ## Step 12. Runtime LoRA instead of merging
 
 Merging a 14B needs about 100 GB of disk at peak. Instead, convert only the adapter to GGUF and apply it on top of the base GGUF at runtime.
@@ -317,9 +329,13 @@ Same quality within noise. About 23% slower, from the extra adapter math per tok
 | 7B trained eval | 9 min 15 s | 4932 MiB | 86% | 93% | 67 W | 80 C |
 | 14B base eval | 17 min 40 s | 9462 MiB | 94% | 98% | 70 W | 80 C |
 | 7B base + LoRA at runtime eval | 11 min 25 s | 5040 MiB | 84% | 91% | 67 W | 81 C |
+| 1.5B trained + grammar eval | 23 min 10 s | 1580 MiB | 10% | 95% | 40 W | 78 C |
+| 1.5B export (merge, convert, quantize) | 4 min 30 s | 1504 MiB | 1% | 7% | 29 W | 57 C |
+| 14B base on train set (self-distillation) | 44 min 45 s | 9458 MiB | 91% | 95% | 70 W | 81 C |
 
 Notes:
-- The baseline eval was not logged. The trained + grammar log was started but its summary was not recorded.
+- The baseline eval was not logged. The trained + grammar run was logged into `gpu_trained.csv`, which overwrote the log of the trained eval without grammar. The trained eval row above comes from the summary taken before that.
+- Export runs almost entirely on the CPU. Both grammar runs kept the GPU at about 10% utilization.
 - The training log includes Python start-up and model loading. Training itself was 81 s for the 1.5B and 305 s for the 7B.
 - The 7B training peak may include Kronk's 1.6 GB if it was running.
 - The 7B base runs on the eval and train sets were not logged.

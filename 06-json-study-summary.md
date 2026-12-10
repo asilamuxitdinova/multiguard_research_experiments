@@ -9,6 +9,28 @@ Can QLoRA teach a small local model to answer in one strict JSON format, without
 Task: complete a Go function and reply only with `{"code": "...", "explanation": "..."}`.
 Measured on 154 HumanEval Go problems (MultiPL-E) that no model was trained on. Valid JSON is checked strictly. Code is checked with `go test`.
 
+## What this study proves
+
+This study proves the QLoRA pipeline works on our hardware and that adapters reliably teach output format and behavior without hurting the base model. It is the blueprint for training future models. Whether adapters can also teach domain knowledge, such as project conventions, is the open question R7 will test.
+
+| Proven | Not proven |
+|---|---|
+| The pipeline works end to end on one L4, driven from Go | That an adapter raises skill or adds new knowledge |
+| An adapter teaches a fixed format: 0% to 100% valid JSON on the 7B, no grammar | |
+| No loss of base model skill: 74.0% to 75.3%, within noise | |
+| Cheap: minutes of training, a 78 MB adapter, about 1 GPU hour per 7B round | |
+| A sound process: verified data, held-out eval, churn checks, baselines | |
+
+## The blueprint for future training
+
+1. Pick the base model by measuring it untrained on a held-out set. Size decides skill.
+2. Generate training answers with a teacher and with the base model itself. Keep only answers that a program verifies.
+3. Rebuild every kept answer into the exact target format in code, so training data has no format mistakes.
+4. Train QLoRA for 2 to 3 epochs and watch validation loss.
+5. Evaluate on the held-out set against the untrained base, and check churn, not only totals.
+6. Serve as base plus runtime adapter while experimenting. Merge only for final serving speed.
+7. Use the exact training prompt in production, and sandbox anything the model produces.
+
 ## Setup
 
 - One NVIDIA L4 (24 GB) on Google Cloud
@@ -55,7 +77,7 @@ Serving the trained 1.5B with Kronk: 182.6 tok/s, 82 ms to first token. With `re
 
 ## Not done (future work)
 
-- Train the 14B (14B self-distillation on the train set was started; training and eval were not)
+- Train the 14B. Its self-distilled data is ready: it solved 264/374 train problems (70.6%), more than the teacher and the 7B (238 each)
 - Automated round pipeline that runs generate, train, export and eval overnight
 - More data: teacher retries with sampling, Exercism Go exercises
 - Top-k before the grammar to cut its cost

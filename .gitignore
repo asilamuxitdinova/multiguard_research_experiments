@@ -1,0 +1,17 @@
+# Internal R7 material (company code patterns, Frege-derived data)
+r7/private/
+
+# Models, data and outputs
+*.gguf
+*.safetensors
+lora_adapter*/
+gguf*/
+outputs*/
+data/
+*.jsonl
+*.csv
+last_request.json
+
+# Python
+.venv/
+__pycache__/
